@@ -68,10 +68,11 @@ export default function CourseManagerPage() {
       setCourses(data);
 
       // Automatically sync categories from existing courses if available
-      const fetchedCats = Array.from(new Set(data.map((c: any) => c.category).filter(Boolean)));
-      if (fetchedCats.length > 0) {
-        setCategories(prev => Array.from(new Set([...prev, ...fetchedCats])));
-      }
+      // NEW STRICTLY TYPED CODE
+const fetchedCats = Array.from(new Set(data.map((c: any) => c.category).filter(Boolean))) as string[];
+if (fetchedCats.length > 0) {
+  setCategories(prev => Array.from(new Set([...prev, ...fetchedCats])) as string[]);
+}
     } catch (error) {
       console.error("Failed to fetch courses:", error);
     }
