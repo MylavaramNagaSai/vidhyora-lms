@@ -25,7 +25,6 @@ export default function Navbar() {
         </div>
         <div className="flex-none flex items-center gap-4">
           <Link href="/login" className="px-5 py-2 rounded-lg font-bold text-[15px] text-slate-700 border-2 border-slate-300 hover:bg-slate-50 transition-all">LMS Login</Link>
-          <Link href="/signup" className="px-5 py-2 rounded-lg font-bold text-[15px] text-white bg-blue-600 hover:bg-blue-700 border-2 border-blue-600 transition-all">Join for free</Link>
         </div>
       </div>
     </nav>

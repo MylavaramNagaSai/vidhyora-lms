@@ -1,10 +1,40 @@
+"use client";
+import { useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { auth } from '@/lib/firebase';
+import { signOut } from 'firebase/auth';
 
 export default function PortalNavbar() {
+  const router = useRouter();
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
   
   // We define the style once here. Now all 3 buttons will look identical!
-  // bg-blue-600 is the default color, hover:bg-indigo-500 changes it when you hover!
   const navButtonClass = "h-10 px-4 flex items-center justify-center gap-2 rounded-lg bg-blue-600 hover:bg-indigo-500 text-sm font-semibold text-white transition-all duration-300 shadow-sm group";
+
+  // --- LOGOUT FUNCTION ---
+  const handleLogout = async () => {
+    setIsLoggingOut(true);
+    try {
+      // 1. Sign out from Firebase Client Auth
+      if (auth) {
+        await signOut(auth);
+      }
+      
+      // 2. Clear any Server-side cookies (fails silently if you don't have this API route, which is fine)
+      await fetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
+      
+      // 3. Clear LocalStorage and SessionStorage to wipe cached states
+      localStorage.clear();
+      sessionStorage.clear();
+
+      // 4. Force redirect back to login
+      router.push('/login');
+    } catch (error) {
+      console.error("Logout Error:", error);
+      router.push('/login'); // Redirect anyway as a fallback
+    }
+  };
 
   return (
     <nav className="bg-[#0b1120] text-white px-6 py-4 flex items-center justify-between border-b border-slate-800/50">
@@ -50,9 +80,27 @@ export default function PortalNavbar() {
         <div className="w-px h-6 bg-slate-700 mx-1"></div>
 
         {/* Profile Avatar */}
-        <div className="h-10 w-10 rounded-full bg-blue-900/50 border border-blue-500 text-blue-400 flex items-center justify-center font-bold text-sm cursor-pointer hover:bg-blue-800 transition-colors shrink-0">
+        <div className="h-10 w-10 rounded-full bg-blue-900/50 border border-blue-500 text-blue-400 flex items-center justify-center font-bold text-sm cursor-default transition-colors shrink-0">
           M
         </div>
+
+        {/* --- NEW LOGOUT BUTTON --- */}
+        <button 
+          onClick={handleLogout} 
+          disabled={isLoggingOut}
+          title="Sign Out completely"
+          className="w-10 h-10 flex items-center justify-center rounded-full bg-slate-800 border border-slate-700 text-slate-400 hover:bg-red-500 hover:border-red-500 hover:text-white transition-all shadow-sm ml-1 disabled:opacity-50 shrink-0"
+        >
+          {isLoggingOut ? (
+            <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+          ) : (
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+              <polyline points="16 17 21 12 16 7"></polyline>
+              <line x1="21" y1="12" x2="9" y2="12"></line>
+            </svg>
+          )}
+        </button>
         
       </div>
     </nav>

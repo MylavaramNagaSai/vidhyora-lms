@@ -1,21 +1,53 @@
+import Link from 'next/link';
+import React from 'react';
+
+// --- Premium SVG Icons ---
+const CertificateIcon = () => (
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-blue-500 mb-4">
+    <path d="M22 8.5V19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h10l8 5.5z"></path>
+    <path d="M16 2v6h6"></path>
+    <circle cx="12" cy="14" r="3"></circle>
+  </svg>
+);
+
+const FolderIcon = () => (
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-amber-500 mb-4">
+    <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+  </svg>
+);
+
 export default function QuickActionCards() {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mt-6">
-      <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm hover:shadow-md hover:border-blue-200 transition-all cursor-pointer group">
-        <div className="text-blue-500 mb-4 group-hover:scale-110 transition-transform origin-left">
-          <svg width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
-        </div>
-        <h4 className="font-bold text-slate-900 mb-1">Checkpoint Exams</h4>
-        <p className="text-xs font-medium text-slate-500">2 pending assessments</p>
-      </div>
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-4 border-t border-slate-200">
+      
+      {/* NEW: Completed Courses & Certificates Tab */}
+      <Link 
+        href="/portal/completed-courses" 
+        className="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm hover:shadow-md hover:border-blue-300 hover:-translate-y-1 transition-all duration-300 group"
+      >
+        <CertificateIcon />
+        <h3 className="text-lg font-black text-slate-900 mb-1 group-hover:text-blue-600 transition-colors">
+          Completed Courses
+        </h3>
+        <p className="text-sm font-medium text-slate-500">
+          View scores & download certificates
+        </p>
+      </Link>
 
-      <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm hover:shadow-md hover:border-amber-200 transition-all cursor-pointer group">
-        <div className="text-amber-500 mb-4 group-hover:scale-110 transition-transform origin-left">
-          <svg width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
-        </div>
-        <h4 className="font-bold text-slate-900 mb-1">Resource Vault</h4>
-        <p className="text-xs font-medium text-slate-500">Download slides & code</p>
-      </div>
+      {/* EXISTING: Resource Vault */}
+      <Link 
+        href="/portal/resources" 
+        className="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm hover:shadow-md hover:border-amber-300 hover:-translate-y-1 transition-all duration-300 group"
+      >
+        <FolderIcon />
+        <h3 className="text-lg font-black text-slate-900 mb-1 group-hover:text-amber-600 transition-colors">
+          Resource Vault
+        </h3>
+        <p className="text-sm font-medium text-slate-500">
+          Download slides & code files
+        </p>
+      </Link>
+
     </div>
   );
 }

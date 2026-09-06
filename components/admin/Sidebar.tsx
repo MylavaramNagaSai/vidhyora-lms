@@ -7,8 +7,9 @@ export default function Sidebar() {
 
   // 1. All of your menu items (excluding the Overview Panel)
   const navLinks = [
-    { name: 'Community', href: '/admin/dashboard/community' }, // <-- NEW: Added Community Hub
+    { name: 'Community', href: '/admin/dashboard/community' },
     { name: 'LMS Media', href: '/admin/dashboard/lms-media' },
+    { name: 'LMS Doubts', href: '/admin/dashboard/lms-doubts' }, // <-- NEW: Added LMS Doubts
     { name: 'Live Classes', href: '/admin/dashboard/live-classes' },
     { name: 'Course Manager', href: '/admin/dashboard/courses' },
     { name: 'LMS Management', href: '/admin/dashboard/lms' },

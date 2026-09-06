@@ -20,6 +20,13 @@ const ClockIcon = () => (
   </svg>
 );
 
+const LinkIcon = () => (
+  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-blue-500">
+    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+  </svg>
+);
+
 const EditIcon = () => (
   <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
     <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
@@ -51,7 +58,7 @@ const defaultForm = {
   date: '',
   time: '',
   description: '',
-  status: 'Upcoming',
+  meetingLink: '', 
 };
 
 export default function CohortsManagerPage() {
@@ -97,7 +104,7 @@ export default function CohortsManagerPage() {
       date: session.date || '',
       time: session.time || '',
       description: session.description || '',
-      status: session.status || 'Upcoming',
+      meetingLink: session.meetingLink || '', 
     });
     setImageFile(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -145,9 +152,11 @@ export default function CohortsManagerPage() {
       }
 
       const method = editingId ? 'PUT' : 'POST';
+      // Auto-set the backend status to 'Upcoming' - the UI will evaluate actual state via time
       const payload = { 
         ...formData, 
         imageUrl: currentImageUrl,
+        status: 'Upcoming', 
         id: editingId ? editingId : undefined 
       };
 
@@ -173,13 +182,11 @@ export default function CohortsManagerPage() {
 
   // --- Dynamic Status Engine ---
   const evaluateStatus = (session: any) => {
-    // If manually overridden in DB, respect it
-    if (session.status === 'Completed') return 'Completed';
-    if (!session.date || !session.time) return session.status;
+    if (!session.date || !session.time) return 'Upcoming';
 
     const sessionDateTime = new Date(`${session.date}T${session.time}`).getTime();
     
-    // Assume cohort runs for 2 hours (7200000 milliseconds)
+    // Assume cohort runs for exactly 2 hours (7200000 milliseconds)
     const sessionEndTime = sessionDateTime + 7200000;
 
     if (currentTime > sessionEndTime) {
@@ -190,7 +197,7 @@ export default function CohortsManagerPage() {
       return 'Live Now';
     }
 
-    return session.status; // Defaults to Upcoming
+    return 'Upcoming';
   };
 
   return (
@@ -234,36 +241,43 @@ export default function CohortsManagerPage() {
                
                <div>
                  <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Session Title</label>
-                 <input type="text" required value={formData.title} onChange={e => setFormData({...formData, title: e.target.value})} className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-blue-500 outline-none font-medium text-slate-900 text-sm" placeholder="e.g. Intro to Gen AI" />
+                 <input type="text" required value={formData.title || ''} onChange={e => setFormData({...formData, title: e.target.value})} className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-blue-500 outline-none font-medium text-slate-900 text-sm" placeholder="e.g. Intro to Gen AI" />
                </div>
                <div>
                  <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Instructor Name</label>
-                 <input type="text" required value={formData.instructor} onChange={e => setFormData({...formData, instructor: e.target.value})} className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-blue-500 outline-none font-medium text-slate-900 text-sm" placeholder="e.g. John Doe" />
+                 <input type="text" required value={formData.instructor || ''} onChange={e => setFormData({...formData, instructor: e.target.value})} className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-blue-500 outline-none font-medium text-slate-900 text-sm" placeholder="e.g. John Doe" />
                </div>
              </div>
 
              <div className="grid grid-cols-2 gap-4">
                <div>
                  <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Date</label>
-                 <input type="date" required value={formData.date} onChange={e => setFormData({...formData, date: e.target.value})} className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-blue-500 outline-none font-medium text-slate-900 text-sm" />
+                 <input type="date" required value={formData.date || ''} onChange={e => setFormData({...formData, date: e.target.value})} className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-blue-500 outline-none font-medium text-slate-900 text-sm" />
                </div>
                <div>
                  <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Time (IST)</label>
-                 <input type="time" required value={formData.time} onChange={e => setFormData({...formData, time: e.target.value})} className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-blue-500 outline-none font-medium text-slate-900 text-sm" />
+                 <input type="time" required value={formData.time || ''} onChange={e => setFormData({...formData, time: e.target.value})} className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-blue-500 outline-none font-medium text-slate-900 text-sm" />
                </div>
+             </div>
+
+             <div>
+               <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Session Meeting Link (Zoom/Meet)</label>
+               {/* FIX: Added safe fallback `|| ''` to prevent uncontrolled to controlled input warning */}
+               <input type="url" required value={formData.meetingLink || ''} onChange={e => setFormData({...formData, meetingLink: e.target.value})} className="w-full px-4 py-2.5 rounded-xl border border-slate-200 focus:border-blue-500 outline-none font-medium text-blue-600 text-sm" placeholder="https://zoom.us/j/..." />
              </div>
 
              <div>
                <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Session Description</label>
-               <textarea required rows={3} value={formData.description} onChange={e => setFormData({...formData, description: e.target.value})} className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-blue-500 outline-none font-medium text-slate-900 text-sm resize-none" placeholder="What will this session cover?"></textarea>
+               <textarea required rows={3} value={formData.description || ''} onChange={e => setFormData({...formData, description: e.target.value})} className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-blue-500 outline-none font-medium text-slate-900 text-sm resize-none" placeholder="What will this session cover?"></textarea>
              </div>
 
-             <div>
-               <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Manual Status Override</label>
-               <select value={formData.status} onChange={e => setFormData({...formData, status: e.target.value})} className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-blue-500 outline-none font-medium text-slate-900 text-sm bg-white">
-                 <option value="Upcoming">Auto (Upcoming / Live Now)</option>
-                 <option value="Completed">Force Completed</option>
-               </select>
+             <div className="px-4 py-3 bg-blue-50 border border-blue-100 rounded-xl">
+               <p className="text-xs font-bold text-blue-700 flex items-center gap-2">
+                 <ClockIcon /> Status is entirely automated.
+               </p>
+               <p className="text-[10px] font-medium text-blue-600 mt-1 leading-snug">
+                 Sessions become "Live Now" at start time and automatically mark as "Completed" 2 hours later.
+               </p>
              </div>
 
              <button type="submit" disabled={isSubmitting} className={`w-full py-4 text-white font-black rounded-xl transition-all disabled:opacity-50 mt-4 shadow-lg ${editingId ? 'bg-amber-500 hover:bg-amber-600 shadow-amber-500/20' : 'bg-indigo-600 hover:bg-indigo-700 shadow-indigo-600/20'}`}>
@@ -314,6 +328,14 @@ export default function CohortsManagerPage() {
                      
                      <h4 className="font-bold text-slate-900 text-lg leading-tight">{session.title}</h4>
                      <p className="text-xs font-bold text-slate-500 mb-2">By {session.instructor}</p>
+                     
+                     <div className="flex items-center gap-1.5 mb-3">
+                       <LinkIcon /> 
+                       <a href={session.meetingLink} target="_blank" rel="noreferrer" className="text-[11px] font-bold text-blue-600 hover:underline truncate max-w-[200px]">
+                         {session.meetingLink || 'No link provided'}
+                       </a>
+                     </div>
+
                      <p className="text-sm font-medium text-slate-600 line-clamp-2 mb-4">{session.description}</p>
                      
                      {/* Clean SVG UI for Date and Time */}

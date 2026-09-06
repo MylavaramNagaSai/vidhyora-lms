@@ -1,6 +1,10 @@
 "use client";
-import { useState, useRef } from "react";
+export const dynamic = 'force-dynamic';
+
+import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { db } from '@/lib/firebase';
+import { collection, query, where, getDocs } from 'firebase/firestore';
 
 const CheckIcon = () => (
   <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="text-emerald-500">
@@ -22,42 +26,93 @@ const AlertIcon = () => (
   </svg>
 );
 
+const MailIcon = () => (
+  <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-blue-600 animate-bounce">
+    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+    <polyline points="22,6 12,13 2,6"></polyline>
+  </svg>
+);
+
 export default function LoginPage() {
   const router = useRouter();
   
-  const [step, setStep] = useState<1 | 2>(1);
+  // Step 1: Email | Step 2: Animation | Step 3: OTP
+  const [step, setStep] = useState<1 | 2 | 3>(1);
   const [email, setEmail] = useState("");
   const [otp, setOtp] = useState(["", "", "", ""]);
+  
+  // Animation States
+  const [countdown, setCountdown] = useState(5);
+  const [dispatchStatus, setDispatchStatus] = useState("Verifying credentials...");
+
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
+  // 5-Second Dispatching Countdown Timer
+  useEffect(() => {
+    let timer: NodeJS.Timeout;
+    if (step === 2 && countdown > 0) {
+      timer = setTimeout(() => {
+        setCountdown((prev) => prev - 1);
+        if (countdown === 4) setDispatchStatus("Generating 4-digit cryptographic OTP...");
+        if (countdown === 2) setDispatchStatus("Dispatching secure code to your inbox...");
+      }, 1000);
+    } else if (step === 2 && countdown === 0) {
+      setStep(3);
+      setTimeout(() => inputRefs.current[0]?.focus(), 100);
+    }
+    return () => clearTimeout(timer);
+  }, [step, countdown]);
+
   const handleSendOTP = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email) return;
+    const cleanEmail = email.trim().toLowerCase();
+    if (!cleanEmail) return;
     
     setIsLoading(true);
     setErrorMsg("");
 
     try {
+      // 1. Verify Email Registration in Firestore
+      const q = query(collection(db, 'lms_students'), where('email', '==', cleanEmail));
+      const snap = await getDocs(q);
+
+      if (snap.empty) {
+        setErrorMsg("This email is not registered. Please contact support or enroll in a course.");
+        setIsLoading(false);
+        return;
+      }
+
+      const student = snap.docs[0].data();
+      if (student.status === 'Revoked') {
+        setErrorMsg("Access for this account has been revoked. Contact administration.");
+        setIsLoading(false);
+        return;
+      }
+
+      // 2. Call API to send OTP
       const res = await fetch('/api/otp/send', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email })
+        body: JSON.stringify({ email: cleanEmail })
       });
       
       const data = await res.json();
 
       if (res.ok && data.success) {
+        // 3. Start 5-second animation
+        setIsLoading(false);
+        setCountdown(5);
+        setDispatchStatus("Verifying credentials...");
         setStep(2);
-        setTimeout(() => inputRefs.current[0]?.focus(), 100);
       } else {
         setErrorMsg(data.error || "Access denied. Email not authorized.");
+        setIsLoading(false);
       }
     } catch (err) {
       setErrorMsg("Network error. Please try again.");
-    } finally {
       setIsLoading(false);
     }
   };
@@ -114,18 +169,27 @@ export default function LoginPage() {
   return (
     <div className="fixed inset-0 z-[100] flex bg-white w-full h-screen">
       
+      {/* LEFT COLUMN: Interactive Login Container */}
       <div className="w-full lg:w-1/2 h-full flex flex-col justify-center px-8 sm:px-16 lg:px-24 xl:px-32 relative overflow-y-auto">
         <div className="absolute top-8 left-8 sm:left-16 lg:left-24 xl:left-32">
           <h1 className="text-3xl font-black text-blue-600 tracking-tight">Vidhyora</h1>
         </div>
 
         <div className="max-w-md w-full mx-auto mt-12">
-          <h2 className="text-3xl font-black text-slate-900 mb-2">Welcome back.</h2>
-          <p className="text-slate-500 font-medium mb-10 text-sm">
-            {step === 1 
-              ? "Log in to access your live cohorts, recordings, and checkpoint exams." 
-              : `We've sent a 4-digit code to ${email}.`}
-          </p>
+          
+          {/* Header Text (Hidden during animation) */}
+          {step !== 2 && (
+            <>
+              <h2 className="text-3xl font-black text-slate-900 mb-2">
+                {step === 1 ? "Welcome back." : "Check your inbox."}
+              </h2>
+              <p className="text-slate-500 font-medium mb-10 text-sm">
+                {step === 1 
+                  ? "Log in to access your live cohorts, recordings, and checkpoint exams." 
+                  : `We've sent a 4-digit code to ${email}.`}
+              </p>
+            </>
+          )}
 
           {errorMsg && (
             <div className="mb-6 p-4 bg-red-50 border border-red-100 rounded-xl flex items-start gap-3 animate-in fade-in slide-in-from-top-2 duration-300">
@@ -136,6 +200,7 @@ export default function LoginPage() {
             </div>
           )}
 
+          {/* STAGE 1: EMAIL ENTRY */}
           {step === 1 && (
             <form onSubmit={handleSendOTP} className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
               <div>
@@ -143,13 +208,14 @@ export default function LoginPage() {
                 <input 
                   type="email" 
                   required 
+                  disabled={isLoading}
                   value={email}
                   onChange={(e) => {
                     setEmail(e.target.value);
                     if (errorMsg) setErrorMsg("");
                   }}
                   placeholder="student@example.com" 
-                  className={`w-full px-4 py-3.5 rounded-xl border focus:ring-2 outline-none transition-all font-medium text-slate-900 ${
+                  className={`w-full px-4 py-3.5 rounded-xl border focus:ring-2 outline-none transition-all font-medium text-slate-900 disabled:opacity-50 ${
                     errorMsg 
                       ? 'border-red-300 focus:border-red-500 focus:ring-red-500/20 bg-red-50/50' 
                       : 'border-slate-200 focus:border-blue-600 focus:ring-blue-600/20 bg-white'
@@ -162,12 +228,48 @@ export default function LoginPage() {
                 disabled={isLoading}
                 className="w-full py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-black rounded-xl transition-all disabled:opacity-50 shadow-lg shadow-blue-500/30"
               >
-                {isLoading ? "Sending Code..." : "Continue with Email"}
+                {isLoading ? "Checking Record..." : "Continue with Email"}
               </button>
             </form>
           )}
 
+          {/* STAGE 2: 5-SECOND DISPATCHING ANIMATION */}
           {step === 2 && (
+            <div className="text-center py-6 animate-in fade-in zoom-in-95 duration-500">
+              
+              <div className="relative w-24 h-24 mx-auto mb-6 flex items-center justify-center">
+                <div className="absolute inset-0 rounded-full bg-blue-500/20 animate-ping"></div>
+                <div className="w-20 h-20 rounded-full bg-blue-50 border border-blue-100 flex items-center justify-center shadow-inner relative z-10">
+                  <MailIcon />
+                </div>
+              </div>
+
+              <div className="inline-flex items-center gap-2 px-3 py-1 bg-blue-50 border border-blue-100 rounded-full text-blue-700 text-xs font-black mb-3">
+                <span>Dispatching in {countdown}s</span>
+              </div>
+
+              <h2 className="text-2xl font-black text-slate-900 tracking-tight mb-2">
+                Securing Access Token
+              </h2>
+              <p className="text-slate-500 font-medium text-sm mb-6 h-5">
+                {dispatchStatus}
+              </p>
+
+              <div className="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden mb-4 p-0.5 border border-slate-200">
+                <div 
+                  className="bg-blue-600 h-full rounded-full transition-all duration-1000 ease-linear shadow-sm"
+                  style={{ width: `${((5 - countdown) / 5) * 100}%` }}
+                ></div>
+              </div>
+
+              <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                Verifying registered address: <span className="text-slate-700 lowercase font-bold">{email}</span>
+              </p>
+            </div>
+          )}
+
+          {/* STAGE 3: OTP VERIFICATION */}
+          {step === 3 && (
             <form onSubmit={handleVerifyOTP} className="space-y-6 animate-in fade-in slide-in-from-right-8 duration-500">
               <div>
                 <label className="block text-xs font-bold text-slate-900 mb-4 text-center">Enter 4-Digit Code</label>
@@ -211,6 +313,7 @@ export default function LoginPage() {
         </div>
       </div>
 
+      {/* RIGHT COLUMN: Cinematic Brand Hero */}
       <div className="hidden lg:flex w-1/2 h-full bg-slate-950 flex-col justify-center px-16 xl:px-24 relative overflow-hidden">
         <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-blue-600/10 blur-[120px] rounded-full pointer-events-none"></div>
 

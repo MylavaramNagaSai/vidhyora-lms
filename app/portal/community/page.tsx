@@ -44,7 +44,9 @@ export default function StudentCommunityPage() {
         const studentSnap = await getDocs(studentQ);
         
         if (studentSnap.empty || studentSnap.docs[0].data().communityAccess !== true) {
-          setIsLocked(true); setIsLoading(false); return; 
+          setIsLocked(true); 
+          setIsLoading(false); 
+          return; 
         }
 
         const studentData = studentSnap.docs[0].data();
@@ -62,7 +64,8 @@ export default function StudentCommunityPage() {
         });
         setAvailableRooms(allowedRooms);
       } catch (err) {
-        console.error(err); router.push('/portal');
+        console.error(err); 
+        router.push('/portal');
       } finally {
         setIsLoading(false);
       }
@@ -73,7 +76,7 @@ export default function StudentCommunityPage() {
   // 2. Global Feed Subscription
   useEffect(() => {
     if (isLocked || !currentUser) return;
-    let qApproved = activeRoomId === "global" 
+    const qApproved = activeRoomId === "global" 
       ? query(collection(db, "community_posts"), where("isApproved", "==", true), orderBy("createdAt", "desc"))
       : query(collection(db, "community_posts"), where("courseRoomId", "==", activeRoomId), where("isApproved", "==", true), orderBy("createdAt", "desc"));
 
@@ -95,10 +98,8 @@ export default function StudentCommunityPage() {
       const myDrafts = allMy.filter(p => p.isDraft);
       if (myDrafts.length > 0 && !editingPost) setEditingPost(myDrafts[0]);
 
-      // Populating the Tabs
-      // FIX: Removed !p.isDraft so the posts NO LONGER disappear from the student's screen while editing!
-      setMyPendingPosts(allMy.filter(p => !p.isApproved).sort((a, b) => b.createdAt?.toMillis() - a.createdAt?.toMillis()));
-      setMyApprovedPosts(allMy.filter(p => p.isApproved).sort((a, b) => b.createdAt?.toMillis() - a.createdAt?.toMillis()));
+      setMyPendingPosts(allMy.filter(p => !p.isApproved).sort((a, b) => (b.createdAt?.toMillis() || 0) - (a.createdAt?.toMillis() || 0)));
+      setMyApprovedPosts(allMy.filter(p => p.isApproved).sort((a, b) => (b.createdAt?.toMillis() || 0) - (a.createdAt?.toMillis() || 0)));
     });
     return () => unsubscribe();
   }, [currentUser, isLocked]);
@@ -107,7 +108,6 @@ export default function StudentCommunityPage() {
   const handleEditRequest = async (post: Post) => {
     await updateDoc(doc(db, "community_posts", post.id), { isDraft: true });
     setEditingPost(post);
-    // FIX: Removed the code that forced you back to the "Feed" tab
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -137,72 +137,43 @@ export default function StudentCommunityPage() {
 
   if (!currentUser) return null;
 
-  // Determine which list of posts to render based on the Active Tab
   const postsToRender = activeTab === 'feed' ? globalFeedPosts : activeTab === 'pending' ? myPendingPosts : myApprovedPosts;
 
   return (
-    <div className="w-full max-w-[1200px] mx-auto px-6 py-12 space-y-8 relative">
+    // MATCHED ADMIN WIDTH: max-w-[1400px] instead of 1200px
+    <div className="w-full max-w-[1400px] mx-auto px-6 py-12 space-y-8 relative">
        
        <div className="flex items-center justify-between mb-8">
          <div>
            <h2 className="text-3xl font-black text-slate-900 tracking-tight">Community Hub</h2>
-           <p className="text-slate-500 font-medium mt-1">Connect, share progress, and ask questions with your peers.</p>
+           <p className="text-slate-500 font-medium mt-1">Engage with peers, share progress, and join discussions.</p>
          </div>
        </div>
 
-       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+       {/* IDENTICAL 3-6-3 GRID LAYOUT */}
+       <div className="grid grid-cols-1 xl:grid-cols-12 gap-8 items-start">
          
-         <div className="lg:col-span-3">
+         {/* LEFT COLUMN: Sidebar (3 Cols) */}
+         <div className="xl:col-span-3">
            <RoomsSidebar activeRoomId={activeRoomId} setActiveRoomId={setActiveRoomId} availableRooms={availableRooms} />
          </div>
 
-         <div className="lg:col-span-9 space-y-6">
+         {/* MIDDLE COLUMN: Feed (6 Cols) */}
+         <div className="xl:col-span-6 space-y-6">
            
-           {/* Composer only shows on the Global Feed or if they are actively editing */}
            {(activeTab === 'feed' || editingPost) && (
              <CreatePostStudent currentUser={currentUser} activeRoomId={activeRoomId} editingPost={editingPost} onCancelEdit={handleCancelEdit} />
            )}
            
-           {/* Sleek Tab Navigation */}
-           <div className="flex items-center gap-6 mt-8 mb-6 border-b border-slate-200">
-             <button 
-               onClick={() => setActiveTab('feed')} 
-               className={`pb-3 font-bold transition-all text-sm relative ${activeTab === 'feed' ? 'text-blue-600' : 'text-slate-400 hover:text-slate-600'}`}
-             >
-               Global Feed
-               {activeTab === 'feed' && <span className="absolute bottom-0 left-0 w-full h-0.5 bg-blue-600 rounded-t-full"></span>}
-             </button>
-             
-             <button 
-               onClick={() => setActiveTab('pending')} 
-               className={`pb-3 font-bold transition-all text-sm relative flex items-center gap-2 ${activeTab === 'pending' ? 'text-blue-600' : 'text-slate-400 hover:text-slate-600'}`}
-             >
-               Pending Review 
-               {myPendingPosts.length > 0 && (
-                 <span className={`px-1.5 py-0.5 rounded-full text-[10px] ${activeTab === 'pending' ? 'bg-blue-100 text-blue-700' : 'bg-slate-100 text-slate-500'}`}>{myPendingPosts.length}</span>
-               )}
-               {activeTab === 'pending' && <span className="absolute bottom-0 left-0 w-full h-0.5 bg-blue-600 rounded-t-full"></span>}
-             </button>
-
-             <button 
-               onClick={() => setActiveTab('approved')} 
-               className={`pb-3 font-bold transition-all text-sm relative ${activeTab === 'approved' ? 'text-blue-600' : 'text-slate-400 hover:text-slate-600'}`}
-             >
-               My Approved Posts
-               {activeTab === 'approved' && <span className="absolute bottom-0 left-0 w-full h-0.5 bg-blue-600 rounded-t-full"></span>}
-             </button>
-           </div>
-
-           {/* The Active Feed */}
            <div className="space-y-6">
              {postsToRender.map(post => (
                <StudentPostCard key={post.id} post={post} currentUser={currentUser} onDeleteAction={handleDeletePost} onEditAction={handleEditRequest} />
              ))}
 
              {postsToRender.length === 0 && (
-               <div className="text-center py-16 bg-white rounded-3xl border border-dashed border-slate-300 shadow-sm">
+               <div className="text-center py-16 bg-white rounded-3xl border border-slate-200 shadow-sm">
                  <h3 className="text-xl font-bold text-slate-900 mb-2">It's quiet in here</h3>
-                 <p className="text-slate-500 font-medium">
+                 <p className="text-slate-500 font-medium text-sm">
                    {activeTab === 'feed' && "No posts in this specific room yet. Be the first to start the conversation!"}
                    {activeTab === 'pending' && "You don't have any posts waiting for approval."}
                    {activeTab === 'approved' && "You don't have any approved posts yet. Share something on the Global Feed!"}
@@ -210,6 +181,58 @@ export default function StudentCommunityPage() {
                </div>
              )}
            </div>
+         </div>
+
+         {/* RIGHT COLUMN: Status Widgets (3 Cols) */}
+         <div className="xl:col-span-3 space-y-6 sticky top-6">
+           
+           {/* Widget 1: Post Activity (Replaces the inline tabs) */}
+           <div className="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm">
+             <div className="flex items-center justify-between mb-4 border-b border-slate-100 pb-3">
+               <h3 className="text-xs font-black text-slate-900 uppercase tracking-widest">My Post Activity</h3>
+             </div>
+             
+             <div className="space-y-2">
+               <button 
+                 onClick={() => setActiveTab('feed')} 
+                 className={`w-full flex items-center justify-between p-3 rounded-xl transition-colors ${activeTab === 'feed' ? 'bg-blue-50 text-blue-700 font-bold' : 'hover:bg-slate-50 text-slate-600 font-medium text-sm'}`}
+               >
+                 <span>Global Feed</span>
+               </button>
+               
+               <button 
+                 onClick={() => setActiveTab('pending')} 
+                 className={`w-full flex items-center justify-between p-3 rounded-xl transition-colors ${activeTab === 'pending' ? 'bg-amber-50 text-amber-700 font-bold' : 'hover:bg-slate-50 text-slate-600 font-medium text-sm'}`}
+               >
+                 <span>Pending Review</span>
+                 {myPendingPosts.length > 0 ? (
+                   <span className="bg-amber-200 text-amber-800 text-[10px] font-black px-2 py-0.5 rounded-md">{myPendingPosts.length} Needs Review</span>
+                 ) : (
+                   <span className="bg-slate-100 text-slate-400 text-[10px] font-black px-2 py-0.5 rounded-md">0 Pending</span>
+                 )}
+               </button>
+
+               <button 
+                 onClick={() => setActiveTab('approved')} 
+                 className={`w-full flex items-center justify-between p-3 rounded-xl transition-colors ${activeTab === 'approved' ? 'bg-blue-50 text-blue-700 font-bold' : 'hover:bg-slate-50 text-slate-600 font-medium text-sm'}`}
+               >
+                 <span>My Approved Posts</span>
+                 <span className="bg-slate-100 text-slate-500 text-[10px] font-black px-2 py-0.5 rounded-md">{myApprovedPosts.length}</span>
+               </button>
+             </div>
+           </div>
+
+           {/* Widget 2: Live Members Placeholder */}
+           <div className="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm">
+             <div className="flex items-center justify-between mb-4 border-b border-slate-100 pb-3">
+               <h3 className="text-xs font-black text-slate-900 uppercase tracking-widest">Live Members</h3>
+               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+             </div>
+             <div className="text-center py-6">
+                <p className="text-sm font-medium text-slate-400">Connecting to platform...</p>
+             </div>
+           </div>
+
          </div>
          
        </div>

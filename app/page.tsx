@@ -1,6 +1,8 @@
 import Hero from '../components/layout/Hero';
 import TrustedBy from '../components/home/TrustedBy';
 import WallOfWins from '../components/home/WallOfWins';
+// --- NEW COMMUNITY PREVIEW IMPORT ---
+import PublicCommunityPreview from '../components/home/PublicCommunityPreview';
 import UpcomingCohorts from '../components/UpcomingCohorts';
 import AboutUsSection from '../components/home/AboutUsSection';
 import AudienceSplitSection from '../components/home/AudienceSplitSection';
@@ -28,6 +30,9 @@ export default function Home() {
       <WallOfWins />
       <TrustedBy />
       
+      {/* --- NEW COMMUNITY PREVIEW ADDED HERE --- */}
+      <PublicCommunityPreview />
+
       {/* Dynamic Live Masterclasses injected right above About Section */}
       <UpcomingCohorts />
       <HomePopup />

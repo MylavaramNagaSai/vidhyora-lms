@@ -28,9 +28,10 @@ const LockIconSm = () => (
 export default function StudentPortal() {
   const router = useRouter();
   
-  // We now track both assigned AND unassigned (available) courses
+  // Track assigned, available courses, and the logged in user's email
   const [assignedCourses, setAssignedCourses] = useState<any[]>([]);
   const [availableCourses, setAvailableCourses] = useState<any[]>([]);
+  const [loggedInEmail, setLoggedInEmail] = useState("");
   
   const [isLoading, setIsLoading] = useState(true);
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
@@ -47,14 +48,16 @@ export default function StudentPortal() {
         }
 
         const authData = await authRes.json();
-        const loggedInEmail = authData.email; 
+        const email = authData.email; 
 
-        if (!loggedInEmail) {
+        if (!email) {
           router.push('/login');
           return;
         }
 
-        const studentQuery = query(collection(db, 'lms_students'), where('email', '==', loggedInEmail));
+        setLoggedInEmail(email); // Save email to state so we can pass it to children
+
+        const studentQuery = query(collection(db, 'lms_students'), where('email', '==', email));
         const studentSnap = await getDocs(studentQuery);
 
         if (studentSnap.empty) {
@@ -80,13 +83,11 @@ export default function StudentPortal() {
         const vaultsSnap = await getDocs(vaultsQuery);
 
         const myAuthorizedCourses: any[] = [];
-        const myLockedCourses: any[] = []; // Array for locked courses
+        const myLockedCourses: any[] = []; 
 
         vaultsSnap.forEach(doc => {
-          // CRITICAL FIX: Added 'as any' to prevent the TypeScript error!
           const course = { id: doc.id, ...doc.data() } as any;
           
-          // Logic: If bundle OR name is included, it's authorized. Else, it's locked.
           if (accessType === 'Full Platform Bundle' || allowedCourses.includes(course.name)) {
             myAuthorizedCourses.push(course);
           } else {
@@ -95,7 +96,7 @@ export default function StudentPortal() {
         });
 
         setAssignedCourses(myAuthorizedCourses);
-        setAvailableCourses(myLockedCourses); // Save locked courses to state
+        setAvailableCourses(myLockedCourses); 
 
       } catch (error) {
         console.error("Auth or Data Fetch Error:", error);
@@ -137,7 +138,13 @@ export default function StudentPortal() {
             <div className="space-y-6">
               {assignedCourses.length > 0 ? (
                 assignedCourses.map((course, idx) => (
-                  <ActiveCourseCard key={course.id} course={course} isFirst={idx === 0} />
+                  // WE PASS THE STUDENT EMAIL HERE SO THE CARD CAN FETCH PROGRESS
+                  <ActiveCourseCard 
+                    key={course.id} 
+                    course={course} 
+                    isFirst={idx === 0} 
+                    studentEmail={loggedInEmail} 
+                  />
                 ))
               ) : (
                 <div className="bg-white border border-slate-200 rounded-3xl p-12 shadow-sm text-center flex flex-col items-center justify-center">
