@@ -27,10 +27,11 @@ export default function HelpdeskManager() {
       // Initialize local state for selects and textareas
       const initialStatus: {[key: string]: string} = {};
       const initialReplies: {[key: string]: string} = {};
-      fetchedTickets.forEach(t => {
-        initialStatus[t.id] = t.status;
-        initialReplies[t.id] = t.adminReply || '';
-      });
+      // NEW STRICTLY TYPED CODE
+fetchedTickets.forEach((t: any) => {
+  initialStatus[t.id] = t.status;
+  initialReplies[t.id] = t.adminReply || '';
+});
       setStatusValues(initialStatus);
       setReplyText(initialReplies);
       
@@ -140,7 +141,7 @@ export default function HelpdeskManager() {
                         className="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:border-blue-500 outline-none text-sm font-bold bg-white"
                       >
                         <option value="Open">Open</option>
-                        <option value="In Progress"> Progress</option>
+                        <option value="In Progress">In Progress</option>
                         <option value="Resolved">Resolved</option>
                       </select>
                     </div>
