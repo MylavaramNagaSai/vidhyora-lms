@@ -18,7 +18,6 @@ export default function CourseDetailsPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [currentTime, setCurrentTime] = useState(Date.now());
   
-  // STATE: Tracks the active navigation tab
   const [activeTab, setActiveTab] = useState<'About' | 'Outcomes' | 'Courses' | 'Testimonials'>('About');
 
   useEffect(() => {
@@ -76,7 +75,15 @@ export default function CourseDetailsPage() {
               <span className="bg-blue-100 text-blue-700 px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider ml-2">Top Instructor</span>
             </div>
             <div className="pt-4">
-              <button className="bg-blue-600 hover:bg-blue-700 text-white px-10 py-4 rounded-lg font-bold text-lg transition-colors shadow-md">Enroll for ₹{displayPrice}</button>
+              
+              {/* UPDATED MAIN ENROLL LINK */}
+              <Link 
+                href={`/checkout/${course.id}`}
+                className="inline-block bg-blue-600 hover:bg-blue-700 text-white px-10 py-4 rounded-lg font-bold text-lg transition-colors shadow-md text-center"
+              >
+                Enroll for ₹{displayPrice}
+              </Link>
+              
               {isFlashSaleActive && course.price > course.rightNowPrice && <p className="text-sm font-bold text-orange-600 mt-3 flex items-center gap-1.5">Flash Sale active! Original price: <span className="line-through">₹{course.price}</span></p>}
             </div>
           </div>
@@ -199,9 +206,15 @@ export default function CourseDetailsPage() {
           <div className="bg-slate-50 rounded-2xl p-6 border border-slate-100 sticky top-32">
             <h3 className="font-bold text-slate-900 mb-4">Advance your career</h3>
             <p className="text-sm text-slate-600 mb-6 leading-relaxed">Earn a recognized credential to prove your skills to employers.</p>
-            <button className="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-lg font-bold text-sm shadow-sm">
+            
+            {/* UPDATED SIDEBAR ENROLL LINK */}
+            <Link 
+              href={`/checkout/${course.id}`}
+              className="flex justify-center w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-lg font-bold text-sm shadow-sm transition-colors"
+            >
               Enroll for ₹{displayPrice}
-            </button>
+            </Link>
+
           </div>
         </div>
 

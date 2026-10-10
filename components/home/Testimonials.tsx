@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect, useRef } from 'react';
 
-// Reusable Star Rating Component
+// Reusable Star Rating Component (Light Theme Default)
 const StarRating = ({ rating, theme = 'light' }: { rating: number, theme?: 'light' | 'dark' }) => {
   const activeColor = theme === 'dark' ? 'text-amber-400' : 'text-amber-500';
   const inactiveColor = theme === 'dark' ? 'text-white/20' : 'text-slate-200';
@@ -17,7 +17,7 @@ const StarRating = ({ rating, theme = 'light' }: { rating: number, theme?: 'ligh
   );
 };
 
-// --- Custom Hover-to-Unmute Video Card (Split Layout) ---
+// --- Custom Hover-to-Unmute Video Card (Premium Light Layout) ---
 const HoverVideoCard = ({ item }: { item: any }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
 
@@ -35,11 +35,11 @@ const HoverVideoCard = ({ item }: { item: any }) => {
 
   return (
     <div 
-      className="relative group w-full rounded-[2rem] overflow-hidden bg-slate-900 border border-slate-800 shadow-2xl transition-transform duration-500 hover:-translate-y-2 flex flex-col"
+      className="relative group w-full rounded-[2rem] overflow-hidden bg-white border border-slate-100 shadow-[0_8px_30px_rgba(0,0,0,0.06)] transition-transform duration-500 hover:-translate-y-2 flex flex-col"
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >
-      {/* 1. TOP HALF: VIDEO SECTION (Fixed height, no overlays blocking the video) */}
+      {/* 1. TOP HALF: VIDEO SECTION (Black background strictly for letterboxing/aspect ratio control) */}
       <div className="relative w-full h-[400px] bg-black overflow-hidden flex justify-center items-center">
         
         {/* Ambient Glass Background */}
@@ -75,16 +75,16 @@ const HoverVideoCard = ({ item }: { item: any }) => {
       </div>
 
       {/* 2. BOTTOM HALF: TEXT & DETAILS SECTION */}
-      <div className="p-6 bg-slate-900 flex flex-col justify-center border-t border-slate-800/50 z-20">
-        <StarRating rating={item.rating} theme="dark" />
+      <div className="p-6 bg-white flex flex-col justify-center border-t border-slate-100 z-20">
+        <StarRating rating={item.rating} />
         
         <div className="flex items-center gap-4 mt-1">
-          <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-slate-700 shadow-sm shrink-0 bg-slate-800">
+          <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-slate-100 shadow-sm shrink-0 bg-slate-50">
             <img src={item.avatarUrl} alt={item.name} className="w-full h-full object-cover" />
           </div>
           <div>
-            <h4 className="font-black text-white text-base leading-tight">{item.name}</h4>
-            <p className="text-xs font-bold text-blue-400 mt-0.5">{item.designation}</p>
+            <h4 className="font-black text-slate-900 text-base leading-tight">{item.name}</h4>
+            <p className="text-xs font-bold text-slate-500 mt-0.5">{item.designation}</p>
           </div>
         </div>
       </div>
@@ -92,7 +92,6 @@ const HoverVideoCard = ({ item }: { item: any }) => {
     </div>
   );
 };
-
 
 export default function Testimonials() {
   const [testimonials, setTestimonials] = useState<any[]>([]);
@@ -131,18 +130,19 @@ export default function Testimonials() {
     <div className="flex flex-col">
       
       {/* =========================================
-          ROW 1: VIDEO TESTIMONIALS (Cinematic Dark)
+          ROW 1: VIDEO TESTIMONIALS (Premium Light)
           ========================================= */}
       {videoTestimonials.length > 0 && (
-        <section className="bg-slate-950 py-32 relative overflow-hidden">
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-blue-600/20 blur-[120px] rounded-full pointer-events-none"></div>
+        <section className="bg-slate-50 py-24 relative overflow-hidden border-t-2 border-slate-100">
+          {/* Subtle background glow */}
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-blue-600/5 blur-[120px] rounded-full pointer-events-none"></div>
           
           <div className="max-w-[1600px] mx-auto px-6 xl:px-8 relative z-10">
             <div className="text-center mb-16">
-              <span className="text-blue-400 font-black text-xs uppercase tracking-[0.2em] bg-blue-500/10 border border-blue-500/20 px-5 py-2 rounded-full inline-block mb-4">
-                Watch
+              <span className="text-blue-700 font-black text-[10px] uppercase tracking-widest bg-blue-100 px-3 py-1.5 rounded-full inline-block mb-4 shadow-sm">
+                Watch & Learn
               </span>
-              <h2 className="text-4xl md:text-5xl font-black text-white tracking-tight">
+              <h2 className="text-4xl md:text-5xl font-black text-slate-900 tracking-tight">
                 View what our learners are saying
               </h2>
             </div>
@@ -156,16 +156,15 @@ export default function Testimonials() {
         </section>
       )}
 
-
       {/* =========================================
-          ROW 2: AUDIO TESTIMONIALS (Warm & Wide)
+          ROW 2: AUDIO TESTIMONIALS (Clean White)
           ========================================= */}
       {audioTestimonials.length > 0 && (
-        <section className="bg-orange-50/50 py-24 border-b border-orange-100">
+        <section className="bg-white py-24 border-t-2 border-slate-100">
           <div className="max-w-[1200px] mx-auto px-6 xl:px-8">
             <div className="text-center mb-16">
-              <span className="text-orange-600 font-black text-xs uppercase tracking-[0.2em] bg-orange-100 border border-orange-200 px-5 py-2 rounded-full inline-block mb-4">
-                Listen
+              <span className="text-indigo-700 font-black text-[10px] uppercase tracking-widest bg-indigo-100 px-3 py-1.5 rounded-full inline-block mb-4 shadow-sm">
+                Listen In
               </span>
               <h2 className="text-4xl md:text-5xl font-black text-slate-900 tracking-tight">
                 Hear their success stories
@@ -174,13 +173,13 @@ export default function Testimonials() {
             
             <div className="flex flex-col gap-6">
               {audioTestimonials.map((item) => (
-                <div key={item.id} className="bg-white p-8 rounded-[2rem] border border-orange-100 shadow-xl shadow-orange-900/5 flex flex-col md:flex-row items-center gap-8 transition-transform hover:-translate-y-1">
+                <div key={item.id} className="bg-white p-8 rounded-[2rem] border border-slate-200 shadow-[0_8px_30px_rgba(0,0,0,0.04)] flex flex-col md:flex-row items-center gap-8 transition-transform hover:-translate-y-1">
                   
                   <div className="flex items-center gap-5 shrink-0 md:w-1/3">
-                    <img src={item.avatarUrl} alt={item.name} className="h-20 w-20 rounded-full object-cover border-4 border-orange-50 shadow-sm" />
+                    <img src={item.avatarUrl} alt={item.name} className="h-20 w-20 rounded-full object-cover border-4 border-slate-50 shadow-sm" />
                     <div>
-                      <h4 className="font-black text-slate-900 text-xl">{item.name}</h4>
-                      <p className="text-xs font-bold text-slate-500 mb-2">{item.designation}</p>
+                      <h4 className="font-black text-slate-900 text-xl leading-tight">{item.name}</h4>
+                      <p className="text-xs font-bold text-slate-500 mb-2 mt-0.5">{item.designation}</p>
                       <StarRating rating={item.rating} />
                     </div>
                   </div>
@@ -196,16 +195,15 @@ export default function Testimonials() {
         </section>
       )}
 
-
       {/* =========================================
-          ROW 3: TEXT TESTIMONIALS (Expansive & Plush)
+          ROW 3: TEXT TESTIMONIALS (Expansive Grey)
           ========================================= */}
       {textTestimonials.length > 0 && (
-        <section className="bg-slate-50 py-32">
+        <section className="bg-slate-50 py-24 border-t-2 border-slate-100">
           <div className="max-w-[1600px] mx-auto px-6 xl:px-8">
             <div className="text-center mb-16">
-              <span className="text-emerald-600 font-black text-xs uppercase tracking-[0.2em] bg-emerald-100 border border-emerald-200 px-5 py-2 rounded-full inline-block mb-4">
-                Read
+              <span className="text-emerald-700 font-black text-[10px] uppercase tracking-widest bg-emerald-100 px-3 py-1.5 rounded-full inline-block mb-4 shadow-sm">
+                Read Reviews
               </span>
               <h2 className="text-4xl md:text-5xl font-black text-slate-900 tracking-tight">
                 Read what our learners are saying
@@ -214,9 +212,10 @@ export default function Testimonials() {
             
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               {textTestimonials.map((item) => (
-                <div key={item.id} className="bg-white p-10 md:p-12 rounded-[2.5rem] shadow-xl shadow-slate-200/50 border border-slate-100 flex flex-col relative group hover:-translate-y-2 transition-transform duration-500">
+                <div key={item.id} className="bg-white p-10 md:p-12 rounded-[2.5rem] shadow-[0_8px_30px_rgba(0,0,0,0.04)] border border-slate-100 flex flex-col relative group hover:-translate-y-2 transition-transform duration-500">
                   
-                  <div className="absolute top-6 right-8 text-[8rem] text-slate-50 font-serif leading-none pointer-events-none group-hover:text-emerald-50 transition-colors">
+                  {/* Decorative Quote Mark */}
+                  <div className="absolute top-6 right-8 text-[8rem] text-slate-50 font-serif leading-none pointer-events-none group-hover:text-blue-50 transition-colors duration-500">
                     "
                   </div>
 
@@ -224,13 +223,13 @@ export default function Testimonials() {
                     <StarRating rating={item.rating} />
                     
                     <div className="flex-1 my-6">
-                      <p className="text-slate-700 font-medium text-xl leading-relaxed">
+                      <p className="text-slate-700 font-medium text-lg md:text-xl leading-relaxed">
                         "{item.content}"
                       </p>
                     </div>
                     
                     <div className="flex items-center gap-4 pt-8 border-t border-slate-100">
-                      <img src={item.avatarUrl} alt={item.name} className="h-14 w-14 rounded-full object-cover border-2 border-white shadow-md bg-slate-100" />
+                      <img src={item.avatarUrl} alt={item.name} className="h-14 w-14 rounded-full object-cover border-2 border-slate-50 shadow-sm bg-slate-100" />
                       <div>
                         <h4 className="font-black text-slate-900 text-base leading-tight">{item.name}</h4>
                         <p className="text-xs font-bold text-slate-500 mt-0.5">{item.designation}</p>

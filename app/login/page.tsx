@@ -1,11 +1,12 @@
 "use client";
 export const dynamic = 'force-dynamic';
 
-import { useState, useRef, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useState, useRef, useEffect, Suspense } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { db } from '@/lib/firebase';
 import { collection, query, where, getDocs } from 'firebase/firestore';
 
+// --- Premium SVG Icons ---
 const CheckIcon = () => (
   <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="text-emerald-500">
     <polyline points="20 6 9 17 4 12"></polyline>
@@ -33,8 +34,18 @@ const MailIcon = () => (
   </svg>
 );
 
-export default function LoginPage() {
+const InfoIcon = () => (
+  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-amber-500 shrink-0">
+    <circle cx="12" cy="12" r="10"></circle>
+    <line x1="12" y1="16" x2="12" y2="12"></line>
+    <line x1="12" y1="8" x2="12.01" y2="8"></line>
+  </svg>
+);
+
+// We separate the main login logic into a component to wrap in Suspense for Next.js requirements.
+function LoginContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   
   // Step 1: Email | Step 2: Animation | Step 3: OTP
   const [step, setStep] = useState<1 | 2 | 3>(1);
@@ -49,6 +60,14 @@ export default function LoginPage() {
   const [errorMsg, setErrorMsg] = useState("");
   
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
+
+  // AUTO-FILL EMAIL FROM CHECKOUT REDIRECT
+  useEffect(() => {
+    const emailParam = searchParams.get('email');
+    if (emailParam) {
+      setEmail(emailParam);
+    }
+  }, [searchParams]);
 
   // 5-Second Dispatching Countdown Timer
   useEffect(() => {
@@ -262,9 +281,17 @@ export default function LoginPage() {
                 ></div>
               </div>
 
-              <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+              <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-8">
                 Verifying registered address: <span className="text-slate-700 lowercase font-bold">{email}</span>
               </p>
+
+              <div className="flex items-start gap-3 p-4 bg-amber-50 border border-amber-200/60 rounded-xl text-left animate-in fade-in slide-in-from-bottom-2 duration-500 delay-300 fill-mode-both">
+                <div className="mt-0.5"><InfoIcon /></div>
+                <p className="text-xs font-medium text-amber-900 leading-relaxed">
+                  <span className="font-bold">Check your Spam folder!</span> Automated security codes may sometimes be routed to junk or spam folders by your email provider.
+                </p>
+              </div>
+
             </div>
           )}
 
@@ -308,6 +335,10 @@ export default function LoginPage() {
               >
                 Use a different email
               </button>
+
+              <p className="text-xs font-medium text-slate-500 text-center mt-6 pt-6 border-t border-slate-100">
+                Can't find the code? Please check your <span className="font-bold text-slate-700">Spam/Junk</span> folder.
+              </p>
             </form>
           )}
         </div>
@@ -356,5 +387,14 @@ export default function LoginPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+// Wrapping the main content in a Suspense boundary fulfills Next.js 13+ requirements for useSearchParams.
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<div className="h-screen w-full flex items-center justify-center bg-white"><div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div></div>}>
+      <LoginContent />
+    </Suspense>
   );
 }

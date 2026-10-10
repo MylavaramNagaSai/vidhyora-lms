@@ -1,7 +1,7 @@
 "use client";
 import React, { useState, useEffect } from 'react';
 import { db, storage } from '@/lib/firebase';
-import { collection, getDocs, doc, setDoc, serverTimestamp } from 'firebase/firestore';
+import { collection, doc, setDoc, serverTimestamp, onSnapshot } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 
 // --- Premium SVG Icons ---
@@ -76,32 +76,30 @@ export default function LMSMediaManager() {
   const [videoForms, setVideoForms] = useState<any[]>([]);
   const [previewVideo, setPreviewVideo] = useState<any | null>(null);
 
-  // AUTOMATED FETCH: Get public courses AND sync with LMS media vaults
+  // --- NEW: DUAL REAL-TIME LISTENER ---
   useEffect(() => {
-    const fetchIntegratedData = async () => {
-      try {
-        const [coursesSnap, vaultsSnap] = await Promise.all([
-          getDocs(collection(db, 'courses')),
-          getDocs(collection(db, 'mediaVaults'))
-        ]);
-
-        const vaults = vaultsSnap.docs.map(doc => ({ vaultId: doc.id, ...doc.data() }));
+    // 1. Listen to Courses Database
+    const unsubscribeCourses = onSnapshot(collection(db, 'courses'), (coursesSnap) => {
+      
+      // 2. Listen to Vaults Database
+      const unsubscribeVaults = onSnapshot(collection(db, 'mediaVaults'), (vaultsSnap) => {
+        const vaults = vaultsSnap.docs.map(doc => ({ vaultId: doc.id, ...(doc.data() as any) }));
         
-        // Merge the public course profile with its internal media vault data
+        // Merge the two real-time streams
         const integratedCourses = coursesSnap.docs.map(doc => {
-          const courseData = doc.data();
+          const courseData = doc.data() as any;
           const vaultData = vaults.find(v => v.vaultId === doc.id) || null;
           return { id: doc.id, ...courseData, vaultData };
         });
 
         setCourses(integratedCourses);
-      } catch (error) {
-        console.error("Error fetching integrated course data:", error);
-      } finally {
         setIsFetchingData(false);
-      }
-    };
-    fetchIntegratedData();
+      });
+
+      return () => unsubscribeVaults();
+    });
+
+    return () => unsubscribeCourses();
   }, []);
 
   // Open the Course Builder and generate the boxes
@@ -195,7 +193,8 @@ export default function LMSMediaManager() {
         updatedAt: serverTimestamp()
       }, { merge: true });
       
-      // 3. Update local UI
+      // Note: With real-time listeners, we don't strictly need to update local state manually,
+      // but keeping it ensures instantaneous UI feedback without waiting for the network round-trip.
       setCourses(courses.map(c => c.id === activeCourseId ? { 
         ...c, 
         vaultData: { ...(c.vaultData || {}), videos: processedVideos, totalVideos: newVideoCount, status: 'Published' } 
