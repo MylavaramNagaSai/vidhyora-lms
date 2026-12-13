@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="284" viewBox="0 0 920 284" role="img" aria-label="Vidhyora LMS Animated System Architecture and Cloud Pipeline">
+  <defs>
+    <linearGradient id="aBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#030712" />
+      <stop offset="100%" stop-color="#0B1733" />
+    </linearGradient>
+    <linearGradient id="centerStroke" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2172E3" />
+      <stop offset="50%" stop-color="#6366F1" />
+      <stop offset="100%" stop-color="#38BDF8" />
+    </linearGradient>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
+      @keyframes flow { from { stroke-dashoffset: 48; } to { stroke-dashoffset: 0; } }
+      @keyframes dotPulse { 0%, 100% { opacity: 0.6; } 50% { opacity: 1; } }
+      .f-fast { stroke-dasharray: 6 6; animation: flow 1.25s linear infinite; }
+      .f-med { stroke-dasharray: 6 6; animation: flow 1.75s linear infinite; }
+      .pulse { animation: dotPulse 2.5s ease-in-out infinite; }
+    </style>
+  </defs>
+
+  <rect x="2" y="2" width="916" height="280" rx="16" fill="url(#aBg)" stroke="#1E3A5F" stroke-width="1.5" />
+
+  <text x="28" y="34" class="mono" font-size="11" font-weight="700" letter-spacing="1.5" fill="#38BDF8">SYSTEM ARCHITECTURE  •  3 PORTAL SURFACES  →  NEXT.JS 16 EDGE  →  REALTIME CLOUD ENGINES</text>
+  <line x1="28" y1="45" x2="892" y2="45" stroke="#1E3A5F" stroke-width="1" />
+
+  <!-- Left -> Center Circuit Paths -->
+  <path d="M 256 92 C 296 92, 296 150, 344 150" fill="none" stroke="#1E3A5F" stroke-width="2" />
+  <path d="M 256 92 C 296 92, 296 150, 344 150" fill="none" stroke="#38BDF8" stroke-width="2" class="f-fast" />
+
+  <path d="M 256 160 L 344 160" fill="none" stroke="#1E3A5F" stroke-width="2" />
+  <path d="M 256 160 L 344 160" fill="none" stroke="#A78BFA" stroke-width="2" class="f-med" />
+
+  <path d="M 256 228 C 296 228, 296 170, 344 170" fill="none" stroke="#1E3A5F" stroke-width="2" />
+  <path d="M 256 228 C 296 228, 296 170, 344 170" fill="none" stroke="#34D399" stroke-width="2" class="f-fast" />
+
+  <!-- Center -> Right Circuit Paths -->
+  <path d="M 576 146 C 618 146, 618 92, 660 92" fill="none" stroke="#1E3A5F" stroke-width="2" />
+  <path d="M 576 146 C 618 146, 618 92, 660 92" fill="none" stroke="#38BDF8" stroke-width="2" class="f-fast" />
+
+  <path d="M 576 160 L 660 160" fill="none" stroke="#1E3A5F" stroke-width="2" />
+  <path d="M 576 160 L 660 160" fill="none" stroke="#FBBF24" stroke-width="2" class="f-med" />
+
+  <path d="M 576 174 C 618 174, 618 228, 660 228" fill="none" stroke="#1E3A5F" stroke-width="2" />
+  <path d="M 576 174 C 618 174, 618 228, 660 228" fill="none" stroke="#34D399" stroke-width="2" class="f-fast" />
+
+  <!-- Left Column: 3 User Surfaces -->
+  <rect x="28" y="66" width="228" height="52" rx="10" fill="#08142C" stroke="#2172E3" stroke-width="1.2" />
+  <circle cx="46" cy="92" r="4.5" fill="#38BDF8" class="pulse" />
+  <text x="60" y="88" class="sans" font-size="13.5" font-weight="700" fill="#F8FAFC">Discovery &amp; 5 Tracks</text>
+  <text x="60" y="105" class="mono" font-size="10" fill="#93C5FD">RAG • Gen AI • B2B • Verify Cert</text>
+
+  <rect x="28" y="134" width="228" height="52" rx="10" fill="#08142C" stroke="#6366F1" stroke-width="1.2" />
+  <circle cx="46" cy="160" r="4.5" fill="#A78BFA" class="pulse" />
+  <text x="60" y="156" class="sans" font-size="13.5" font-weight="700" fill="#F8FAFC">Student Portal &amp; Hub</text>
+  <text x="60" y="173" class="mono" font-size="10" fill="#C4B5FD">Course Player • Rooms • Support</text>
+
+  <rect x="28" y="202" width="228" height="52" rx="10" fill="#08142C" stroke="#10B981" stroke-width="1.2" />
+  <circle cx="46" cy="228" r="4.5" fill="#34D399" class="pulse" />
+  <text x="60" y="224" class="sans" font-size="13.5" font-weight="700" fill="#F8FAFC">Admin Operations OS</text>
+  <text x="60" y="241" class="mono" font-size="10" fill="#A7F3D0">38+ Dashboards • Moderation</text>
+
+  <!-- Center Hub: Next.js 16 Edge -->
+  <rect x="344" y="76" width="232" height="168" rx="14" fill="#0B1E42" stroke="url(#centerStroke)" stroke-width="1.8" />
+  <text x="460" y="104" class="mono" font-size="10" font-weight="700" letter-spacing="1.4" text-anchor="middle" fill="#38BDF8">VERCEL EDGE + CRON</text>
+  <text x="460" y="130" class="sans" font-size="19" font-weight="800" text-anchor="middle" fill="#F8FAFC">Next.js 16.2.12</text>
+  <line x1="368" y1="144" x2="552" y2="144" stroke="#1E3A5F" stroke-width="1" />
+  <text x="460" y="166" class="mono" font-size="11" text-anchor="middle" fill="#CBD5E1">React 19.2 • Tailwind v4</text>
+  <text x="460" y="186" class="mono" font-size="11" text-anchor="middle" fill="#93C5FD">28+ App Router API Routes</text>
+  <text x="460" y="206" class="mono" font-size="11" text-anchor="middle" fill="#A78BFA">OTP Auth &amp; Access Guards</text>
+  <text x="460" y="226" class="mono" font-size="10.5" text-anchor="middle" fill="#34D399">Daily Cron: 18:30 UTC Reset</text>
+
+  <!-- Right Column: 3 Cloud Engines -->
+  <rect x="660" y="66" width="232" height="52" rx="10" fill="#08182E" stroke="#38BDF8" stroke-opacity="0.75" stroke-width="1.2" />
+  <circle cx="678" cy="92" r="4.5" fill="#38BDF8" class="pulse" />
+  <text x="692" y="88" class="sans" font-size="13.5" font-weight="700" fill="#F8FAFC">LiveKit + Bunny Video</text>
+  <text x="692" y="105" class="mono" font-size="10" fill="#BAE6FD">WebRTC Tokens • Upload • DRM</text>
+
+  <rect x="660" y="134" width="232" height="52" rx="10" fill="#1B1408" stroke="#F59E0B" stroke-opacity="0.75" stroke-width="1.2" />
+  <circle cx="678" cy="160" r="4.5" fill="#FBBF24" class="pulse" />
+  <text x="692" y="156" class="sans" font-size="13.5" font-weight="700" fill="#F8FAFC">Firebase 12 Cloud</text>
+  <text x="692" y="173" class="mono" font-size="10" fill="#FDE68A">Firestore • Storage • Auth • Logs</text>
+
+  <rect x="660" y="202" width="232" height="52" rx="10" fill="#071C19" stroke="#10B981" stroke-opacity="0.75" stroke-width="1.2" />
+  <circle cx="678" cy="228" r="4.5" fill="#34D399" class="pulse" />
+  <text x="692" y="224" class="sans" font-size="13.5" font-weight="700" fill="#F8FAFC">Razorpay + Nodemailer</text>
+  <text x="692" y="241" class="mono" font-size="10" fill="#A7F3D0">Checkout • Campaigns • B2B Mail</text>
+</svg>
